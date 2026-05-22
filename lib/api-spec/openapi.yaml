@@ -3,13 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CodeLearn API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: languages
+    description: Programming languages and curriculum
+  - name: lessons
+    description: Lesson content and progress
+  - name: memes
+    description: Coding memes and reels
+  - name: journal
+    description: Coding journal entries
+  - name: progress
+    description: User learning progress
+  - name: assessment
+    description: Skill assessment
+
 paths:
   /healthz:
     get:
@@ -24,6 +37,361 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /languages:
+    get:
+      operationId: listLanguages
+      tags: [languages]
+      summary: List all programming languages
+      responses:
+        "200":
+          description: List of languages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Language"
+
+  /languages/{languageId}:
+    get:
+      operationId: getLanguage
+      tags: [languages]
+      summary: Get a language by ID
+      parameters:
+        - name: languageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Language details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Language"
+        "404":
+          description: Not found
+
+  /languages/{languageId}/curriculum:
+    get:
+      operationId: getLanguageCurriculum
+      tags: [languages]
+      summary: Get full curriculum for a language
+      parameters:
+        - name: languageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Curriculum with levels and lessons
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Curriculum"
+        "404":
+          description: Not found
+
+  /languages/{languageId}/assessment:
+    get:
+      operationId: getAssessmentQuestions
+      tags: [assessment]
+      summary: Get skill assessment questions for a language
+      parameters:
+        - name: languageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Assessment questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AssessmentQuestion"
+        "404":
+          description: Not found
+
+  /languages/{languageId}/assessment/submit:
+    post:
+      operationId: submitAssessment
+      tags: [assessment]
+      summary: Submit assessment answers and get recommended level
+      parameters:
+        - name: languageId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssessmentSubmission"
+      responses:
+        "200":
+          description: Assessment result with recommended level
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentResult"
+
+  /lessons/{lessonId}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a specific lesson with full content
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lesson content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonDetail"
+        "404":
+          description: Not found
+
+  /memes:
+    get:
+      operationId: listMemes
+      tags: [memes]
+      summary: List coding memes (paginated)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Paginated list of memes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemeList"
+
+  /memes/{memeId}:
+    get:
+      operationId: getMeme
+      tags: [memes]
+      summary: Get a specific meme
+      parameters:
+        - name: memeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Meme details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meme"
+        "404":
+          description: Not found
+
+  /memes/{memeId}/like:
+    post:
+      operationId: likeMeme
+      tags: [memes]
+      summary: Toggle like on a meme
+      parameters:
+        - name: memeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated meme
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meme"
+
+  /journal:
+    get:
+      operationId: listJournalEntries
+      tags: [journal]
+      summary: List all journal entries
+      responses:
+        "200":
+          description: List of journal entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalEntry"
+    post:
+      operationId: createJournalEntry
+      tags: [journal]
+      summary: Create a new journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+  /journal/{entryId}:
+    get:
+      operationId: getJournalEntry
+      tags: [journal]
+      summary: Get a journal entry
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Journal entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateJournalEntry
+      tags: [journal]
+      summary: Update a journal entry
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalEntryUpdate"
+      responses:
+        "200":
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteJournalEntry
+      tags: [journal]
+      summary: Delete a journal entry
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /progress:
+    get:
+      operationId: listProgress
+      tags: [progress]
+      summary: Get all user progress across languages
+      responses:
+        "200":
+          description: All progress records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Progress"
+
+  /progress/{languageId}:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get progress for a specific language
+      parameters:
+        - name: languageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Progress for the language
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Progress"
+        "404":
+          description: Not found
+
+  /progress/{languageId}/lessons/{lessonId}/complete:
+    post:
+      operationId: completeLesson
+      tags: [progress]
+      summary: Mark a lesson as complete
+      parameters:
+        - name: languageId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Progress"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [progress]
+      summary: Get overall learning statistics
+      responses:
+        "200":
+          description: Learning stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +402,324 @@ components:
       required:
         - status
 
+    Language:
+      type: object
+      required: [id, name, slug, description, icon, color, totalLessons]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+        totalLessons:
+          type: integer
+
+    Curriculum:
+      type: object
+      required: [languageId, levels]
+      properties:
+        languageId:
+          type: string
+        levels:
+          type: array
+          items:
+            $ref: "#/components/schemas/CurriculumLevel"
+
+    CurriculumLevel:
+      type: object
+      required: [id, name, order, description, lessons]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        order:
+          type: integer
+        description:
+          type: string
+        lessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/LessonSummary"
+
+    LessonSummary:
+      type: object
+      required: [id, title, order, durationMinutes, type]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        order:
+          type: integer
+        durationMinutes:
+          type: integer
+        type:
+          type: string
+          enum: [concept, exercise, quiz, project]
+        description:
+          type: string
+
+    LessonDetail:
+      type: object
+      required: [id, title, languageId, level, order, durationMinutes, type, content]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        languageId:
+          type: string
+        level:
+          type: string
+        order:
+          type: integer
+        durationMinutes:
+          type: integer
+        type:
+          type: string
+          enum: [concept, exercise, quiz, project]
+        content:
+          type: string
+        codeExample:
+          type: ["string", "null"]
+        bookRecommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookRecommendation"
+        videoRecommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/VideoRecommendation"
+
+    BookRecommendation:
+      type: object
+      required: [title, author, url]
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        url:
+          type: string
+        description:
+          type: string
+
+    VideoRecommendation:
+      type: object
+      required: [title, channel, url]
+      properties:
+        title:
+          type: string
+        channel:
+          type: string
+        url:
+          type: string
+        thumbnail:
+          type: ["string", "null"]
+
+    AssessmentQuestion:
+      type: object
+      required: [id, question, options]
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+
+    AssessmentSubmission:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssessmentAnswer"
+
+    AssessmentAnswer:
+      type: object
+      required: [questionId, selectedOption]
+      properties:
+        questionId:
+          type: string
+        selectedOption:
+          type: integer
+
+    AssessmentResult:
+      type: object
+      required: [recommendedLevel, score, explanation]
+      properties:
+        recommendedLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        score:
+          type: integer
+        explanation:
+          type: string
+
+    Meme:
+      type: object
+      required: [id, title, imageUrl, category, likes, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        imageUrl:
+          type: string
+        category:
+          type: string
+        likes:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    MemeList:
+      type: object
+      required: [memes, total, page, limit]
+      properties:
+        memes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Meme"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    JournalEntry:
+      type: object
+      required: [id, title, content, type, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+          enum: [note, todo, reflection, goal]
+        tags:
+          type: array
+          items:
+            type: string
+        languageId:
+          type: ["string", "null"]
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    JournalEntryInput:
+      type: object
+      required: [title, content, type]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        content:
+          type: string
+        type:
+          type: string
+          enum: [note, todo, reflection, goal]
+        tags:
+          type: array
+          items:
+            type: string
+        languageId:
+          type: ["string", "null"]
+        completed:
+          type: boolean
+
+    JournalEntryUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        content:
+          type: string
+        type:
+          type: string
+          enum: [note, todo, reflection, goal]
+        tags:
+          type: array
+          items:
+            type: string
+        languageId:
+          type: ["string", "null"]
+        completed:
+          type: boolean
+
+    Progress:
+      type: object
+      required: [languageId, level, completedLessons, totalLessons, percentComplete, streakDays]
+      properties:
+        languageId:
+          type: string
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        completedLessons:
+          type: array
+          items:
+            type: string
+        totalLessons:
+          type: integer
+        percentComplete:
+          type: integer
+        streakDays:
+          type: integer
+        lastActivity:
+          type: ["string", "null"]
+
+    LearningStats:
+      type: object
+      required: [totalLessonsCompleted, totalLanguages, totalJournalEntries, activeLanguages]
+      properties:
+        totalLessonsCompleted:
+          type: integer
+        totalLanguages:
+          type: integer
+        totalJournalEntries:
+          type: integer
+        activeLanguages:
+          type: array
+          items:
+            type: string
+        weeklyActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyActivity"
+
+    DailyActivity:
+      type: object
+      required: [date, lessonsCompleted]
+      properties:
+        date:
+          type: string
+        lessonsCompleted:
+          type: integer
